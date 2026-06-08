@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pet Nutrition & Feeding Calculator | Professional Pet Diet Planner</title>
+  <meta name="description"
+    content="Calculate your pet's exact daily caloric needs (RER/MER) and feeding amounts for commercial food or fresh homemade recipes, customized by breed, age, and Body Condition Score.">
+  <link rel="stylesheet" href="style.css?v=1.10">
+</head>
+
+<body>
+
+  <!-- App Header -->
+  <header>
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path
+          d="M12 5c.67 0 1.35.09 2 .26 1.78-2 2.5-1.85 2.5-1.85.5 1.24.2 2.18.1 2.42.6.64.9 1.47.9 2.47 0 3.53-2.14 4.31-4.17 4.54.32.27.6.82.6 1.66 0 1.2-.01 2.17-.01 2.47 0 .24.16.52.62.43A10 10 0 1 0 12 5Z" />
+      </svg>
+      <span>PetNuCalc</span>
+    </div>
+
+    <div class="header-controls">
+      <!-- Unit Selection Global -->
+      <div class="unit-toggle-container">
+        <button id="btn-unit-metric" class="unit-btn" onclick="app.setUnitSystem('metric')">METRIC (KG/G)</button>
+        <button id="btn-unit-imperial" class="unit-btn active" onclick="app.setUnitSystem('imperial')">IMPERIAL
+          (LB/OZ)</button>
+      </div>
+
+      <!-- Theme Toggle -->
+      <button id="btn-theme-toggle" class="btn-icon" aria-label="Toggle Light/Dark Theme" onclick="app.toggleTheme()">
+        <svg id="theme-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+
+      <!-- Reset App -->
+      <button id="btn-reset" class="btn-icon" title="Reset Calculator" aria-label="Reset Calculator"
+        onclick="app.resetCalculator()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Calculator -->
+  <main>
+    <!-- Hero Header -->
+    <section class="hero">
+      <h1>Calculate the Perfect <span>Feeding Plan</span></h1>
+      <p>Veterinary-nutritionist approved calorie algorithms and fresh food recipe balancer tailored to your pet's
+        breed, age, and body condition.</p>
+    </section>
+
+    <!-- Wizard Steps Panel -->
+    <div class="wizard-container">
+
+      <!-- Progress Bar -->
+      <div class="wizard-progress">
+        <div id="progress-1" class="progress-step active">
+          <div class="step-number">1</div>
+          <span>Pet Profile</span>
+        </div>
+        <div id="progress-2" class="progress-step">
+          <div class="step-number">2</div>
+          <span>Weight & Health</span>
+        </div>
+        <div id="progress-3" class="progress-step">
+          <div class="step-number">3</div>
+          <span>Food & Ingredients</span>
+        </div>
+        <div id="progress-4" class="progress-step">
+          <div class="step-number">4</div>
+          <span>Feeding Guide</span>
+        </div>
+      </div>
+
+      <!-- Main Panel Forms -->
+      <div class="wizard-content">
+
+        <!-- Step 1: Pet Profile -->
+        <div id="step-panel-1" class="wizard-step-panel active">
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="pet-name">Animal Name</label>
+              <input type="text" id="pet-name" placeholder="e.g., Buddy, Bella" required>
+            </div>
+
+            <div class="form-group">
+              <label>Animal Species</label>
+              <div class="options-grid">
+                <div class="option-card selected" id="card-species-dog" onclick="app.setSpecies('dog')">
+                  <input type="radio" name="species" value="dog" checked id="radio-dog">
+                  <h3>Dog</h3>
+                  <p>Canine nutrition calculation adjusting for active, working, and weight-control needs.</p>
+                </div>
+                <div class="option-card" id="card-species-cat" onclick="app.setSpecies('cat')">
+                  <input type="radio" name="species" value="cat" id="radio-cat">
+                  <h3>Cat</h3>
+                  <p>Feline nutrition math with specialized kitten factors and protein-optimized alerts.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="breed-search-input">Breed(s) <span class="info-tooltip"
+                  title="Select one or multiple breeds. If mixed breed, select all breeds present in the mix and the calculator will average their ideal weights.">?</span></label>
+              <div class="autocomplete-container">
+                <div class="selected-tags" id="breed-tags-container">
+                  <input type="text" id="breed-search-input" placeholder="Type to search and select breeds...">
+                </div>
+                <div class="autocomplete-dropdown" id="breed-dropdown"></div>
+              </div>
+            </div>
+
+            <div class="form-grid full-width" style="grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+              <div class="form-group">
+                <label for="pet-age-years">Age (Years)</label>
+                <input type="number" id="pet-age-years" min="0" max="30" value="3" required>
+              </div>
+              <div class="form-group">
+                <label>Spayed / Neutered</label>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button type="button" id="btn-spayed-yes" class="btn-toggle active" style="flex: 1;"
+                    onclick="app.setSpayed(true)">Yes</button>
+                  <button type="button" id="btn-spayed-no" class="btn-toggle" style="flex: 1;"
+                    onclick="app.setSpayed(false)">No</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Typical Activity Level</label>
+              <div class="options-grid" style="grid-template-columns: repeat(4, 1fr); gap: 0.75rem;">
+                <div class="option-card selected" id="card-activity-normal" onclick="app.setActivity('normal')">
+                  <input type="radio" name="activity" value="normal" checked id="radio-act-normal">
+                  <h3 style="font-size: 1rem;">Normal</h3>
+                  <p style="font-size: 0.75rem;">Typical daily walk & play</p>
+                </div>
+                <div class="option-card" id="card-activity-low" onclick="app.setActivity('low')">
+                  <input type="radio" name="activity" value="low" id="radio-act-low">
+                  <h3 style="font-size: 1rem;">Low</h3>
+                  <p style="font-size: 0.75rem;">Sedentary or house pet</p>
+                </div>
+                <div class="option-card" id="card-activity-high" onclick="app.setActivity('high')">
+                  <input type="radio" name="activity" value="high" id="radio-act-high">
+                  <h3 style="font-size: 1rem;">High</h3>
+                  <p style="font-size: 0.75rem;">Very active, jogging partner</p>
+                </div>
+                <div class="option-card" id="card-activity-working" onclick="app.setActivity('working')">
+                  <input type="radio" name="activity" value="working" id="radio-act-working">
+                  <h3 style="font-size: 1rem;">Working</h3>
+                  <p style="font-size: 0.75rem;">Agility, sled, working dog</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Step 2: Weight & Health Goals -->
+        <div id="step-panel-2" class="wizard-step-panel">
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label for="current-weight">Current Weight (<span class="unit-lbl">lbs</span>)</label>
+              <input type="number" id="current-weight" min="0.1" max="350" step="0.1" value="22"
+                oninput="app.onWeightInputChanged()">
+            </div>
+
+            <div class="form-group">
+              <label for="ideal-weight">Ideal Target Weight (<span class="unit-lbl">lbs</span>)</label>
+              <input type="number" id="ideal-weight" min="0.1" max="350" step="0.1" value="22">
+              <span id="breed-weight-suggestion"
+                style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;"></span>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Body Condition Score (BCS) <span class="info-tooltip"
+                  title="BCS is an aesthetic measure of body fat. 5 is ideal. High values (>5) suggest your pet is overweight, and low values (<5) suggest they are thin. Changing this automatically recommends a target weight.">?</span></label>
+              <div class="bcs-container">
+                <div class="bcs-visualizer" id="bcs-nodes-container">
+                  <!-- Generated dynamically in js -->
+                </div>
+                <input type="range" id="bcs-slider" class="bcs-slider-input" min="1" max="9" value="5"
+                  oninput="app.onBcsSliderChanged(this.value)">
+
+                <div class="bcs-description-card ideal" id="bcs-desc-card">
+                  <div class="bcs-card-layout">
+                    <img id="bcs-desc-img" src="bcs_5.png" alt="Body Condition illustration" class="bcs-desc-img">
+                    <div>
+                      <h4 id="bcs-desc-title">BCS 5: Ideal Weight</h4>
+                      <p id="bcs-desc-text">Ribs are easily palpable with minimal fat cover. Waist is easily noted when
+                        viewed from above. Abdominal tuck is evident when viewed from the side.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group full-width">
+              <label>Weight Control Goal</label>
+              <div class="goal-buttons" id="goal-buttons-container">
+                <button type="button" id="btn-goal-maintain" class="btn-toggle active"
+                  onclick="app.setWeightGoal('maintain')">Maintain Weight</button>
+                <button type="button" id="btn-goal-loss" class="btn-toggle" onclick="app.setWeightGoal('loss')">Lose
+                  Weight Safely</button>
+                <button type="button" id="btn-goal-gain" class="btn-toggle" onclick="app.setWeightGoal('gain')">Gain
+                  Weight Safely</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Step 3: Food & Ingredients -->
+        <div id="step-panel-3" class="wizard-step-panel">
+          <div class="form-grid" style="margin-bottom: 1.5rem;">
+            <div class="form-group">
+              <label>Food Selection Mode</label>
+              <div class="food-type-selector" style="margin-bottom: 0;">
+                <button type="button" id="btn-food-commercial" class="btn-toggle active"
+                  onclick="app.setFoodMode('commercial')">Commercial Food / Treats</button>
+                <button type="button" id="btn-food-fresh" class="btn-toggle" onclick="app.setFoodMode('fresh')">Homemade
+                  Fresh Recipe</button>
+              </div>
+            </div>
+
+            <div class="form-group" id="batch-duration-group">
+              <label for="batch-period-select">Recipe / Batch Period</label>
+              <div style="display: flex; gap: 0.75rem; align-items: center; min-height: 48px;">
+                <select id="batch-period-select" onchange="app.onBatchPeriodChanged(this.value)"
+                  style="width: 150px; margin: 0;">
+                  <option value="daily">Daily (1 Day)</option>
+                  <option value="weekly">Weekly (7 Days)</option>
+                  <option value="custom">Custom Days</option>
+                </select>
+                <div id="batch-days-input-container" style="display: none; align-items: center; gap: 0.5rem;">
+                  <input type="number" id="batch-days-input" value="24" min="1" max="365" style="width: 80px;"
+                    oninput="app.onBatchDaysInputChanged(this.value)">
+                  <span style="font-size: 0.9rem; color: var(--text-secondary);">Days</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group full-width" style="margin-top: -0.5rem;">
+              <p id="food-note-text"
+                style="font-size: 0.85rem; color: var(--text-secondary); border-left: 2px solid var(--primary); padding-left: 0.5rem; font-style: italic; margin: 0;">
+                Note: Calculations are set for a single-day (daily) feeding regimen.
+              </p>
+            </div>
+          </div>
+
+          <!-- Mode A: Commercial Food Panel -->
+          <div id="panel-food-commercial" class="food-panel active">
+            <div class="form-grid">
+
+              <div class="form-group">
+                <label for="comm-food-type">Commercial Food Type</label>
+                <select id="comm-food-type" onchange="app.onCommTypeChanged(this.value)">
+                  <option value="dry">Dry Kibble</option>
+                  <option value="wet">Wet / Canned</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="comm-food-kcal">Calorie Density</label>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                  <input type="number" id="comm-food-kcal" value="3500" style="flex: 1;">
+                  <select id="comm-food-kcal-unit" style="width: 150px;">
+                    <option value="kg">kcal / kg</option>
+                    <option value="cup">kcal / cup</option>
+                    <option value="100g">kcal / 100g</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group" id="comm-cup-weight-group">
+                <label for="comm-cup-weight">Weight per Cup (Grams) <span class="info-tooltip"
+                    title="Usually 90g - 120g depending on kibble size. Used to calculate cups per day.">?</span></label>
+                <input type="number" id="comm-cup-weight" value="100" min="10" max="300">
+              </div>
+
+              <div class="form-group">
+                <label for="treat-percentage">Treat Calorie Allowance: <span id="treat-pct-val">10</span>%</label>
+                <input type="range" id="treat-percentage" min="0" max="15" value="10" class="bcs-slider-input"
+                  style="margin: 0.5rem 0;" oninput="document.getElementById('treat-pct-val').innerText = this.value">
+              </div>
+
+              <div class="form-group full-width" style="margin-top: 0.5rem;">
+                <details
+                  style="background: var(--bg-surface-elevated); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem;">
+                  <summary style="font-weight: 600; cursor: pointer; color: var(--text-secondary); outline: none;">
+                    Guaranteed Analysis (Optional - For Detailed Nutrition Facts)
+                  </summary>
+                  <div class="form-grid" style="margin-top: 1rem; gap: 0.75rem; grid-template-columns: repeat(3, 1fr);">
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label style="font-size: 0.8rem;">Crude Protein (%)</label>
+                      <input type="number" id="comm-prot" placeholder="e.g. 26" min="0" max="100" step="0.1"
+                        style="padding: 0.5rem 0.75rem; font-size: 0.9rem;" oninput="app.onCommAnalysisInputChanged()">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label style="font-size: 0.8rem;">Crude Fat (%)</label>
+                      <input type="number" id="comm-fat" placeholder="e.g. 15" min="0" max="100" step="0.1"
+                        style="padding: 0.5rem 0.75rem; font-size: 0.9rem;" oninput="app.onCommAnalysisInputChanged()">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label style="font-size: 0.8rem;">Crude Fiber (%)</label>
+                      <input type="number" id="comm-fiber" placeholder="e.g. 4" min="0" max="100" step="0.1"
+                        style="padding: 0.5rem 0.75rem; font-size: 0.9rem;" oninput="app.onCommAnalysisInputChanged()">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label style="font-size: 0.8rem;">Moisture (%)</label>
+                      <input type="number" id="comm-moist" placeholder="e.g. 10" min="0" max="100" step="0.1"
+                        style="padding: 0.5rem 0.75rem; font-size: 0.9rem;" oninput="app.onCommAnalysisInputChanged()">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label style="font-size: 0.8rem;">Calcium (%)</label>
+                      <input type="number" id="comm-ca" placeholder="e.g. 1.2" min="0" max="100" step="0.01"
+                        style="padding: 0.5rem 0.75rem; font-size: 0.9rem;" oninput="app.onCommAnalysisInputChanged()">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                      <label style="font-size: 0.8rem;">Phosphorus (%)</label>
+                      <input type="number" id="comm-p" placeholder="e.g. 0.9" min="0" max="100" step="0.01"
+                        style="padding: 0.5rem 0.75rem; font-size: 0.9rem;" oninput="app.onCommAnalysisInputChanged()">
+                    </div>
+                  </div>
+                </details>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Mode B: Fresh Food Recipe Builder Panel -->
+          <div id="panel-food-fresh" class="food-panel">
+            <div class="recipe-builder">
+
+              <div class="recipe-header">
+                <div class="form-group" style="flex: 1; margin-right: 1rem;">
+                  <label for="recipe-ingredient-select">Select Fresh Ingredient</label>
+                  <select id="recipe-ingredient-select">
+                    <!-- Loaded dynamically in js -->
+                  </select>
+                </div>
+                <button type="button" class="btn btn-primary" style="margin-top: 1.35rem;"
+                  onclick="app.addRecipeIngredient()">+ Add</button>
+              </div>
+
+              <!-- Added Ingredients Rows -->
+              <div class="recipe-rows" id="recipe-rows-container">
+                <!-- Dynamically added -->
+              </div>
+
+              <!-- Recipe Summary Stats -->
+              <div class="recipe-summary">
+                <div class="summary-metric">
+                  <div class="val" id="summary-weight">0g</div>
+                  <div class="lbl">Total Weight</div>
+                </div>
+                <div class="summary-metric">
+                  <div class="val" id="summary-kcal">0 kcal</div>
+                  <div class="lbl">Total Energy</div>
+                </div>
+                <div class="summary-metric">
+                  <div class="val" id="summary-density">0 kcal/g</div>
+                  <div class="lbl">Energy Density</div>
+                </div>
+                <div class="summary-metric">
+                  <div class="val" id="summary-water">0%</div>
+                  <div class="lbl">Moisture</div>
+                </div>
+                <div class="summary-metric">
+                  <div class="val" id="summary-target-kcal">0 kcal</div>
+                  <div class="lbl" id="summary-target-lbl">Target (1 Day)</div>
+                </div>
+                <div class="summary-metric">
+                  <div class="val" id="summary-match-pct">0%</div>
+                  <div class="lbl">Energy Match</div>
+                </div>
+              </div>
+
+              <!-- Recipe Macro Breakdown Chart -->
+              <div class="macro-chart-container">
+                <label style="text-align: center; display: block; margin-bottom: 0.5rem;">Calorie Distribution (Energy
+                  Basis)</label>
+                <div class="macro-bars">
+                  <div id="macro-bar-protein" class="macro-bar protein" style="width: 0%;"></div>
+                  <div id="macro-bar-fat" class="macro-bar fat" style="width: 0%;"></div>
+                  <div id="macro-bar-carbs" class="macro-bar carbs" style="width: 0%;"></div>
+                </div>
+
+                <div class="macro-labels">
+                  <div class="macro-lbl">
+                    <span class="macro-color-dot protein"></span>
+                    <span>Protein: <strong id="macro-val-protein">0</strong>%</span>
+                  </div>
+                  <div class="macro-lbl">
+                    <span class="macro-color-dot fat"></span>
+                    <span>Fat: <strong id="macro-val-fat">0</strong>%</span>
+                  </div>
+                  <div class="macro-lbl">
+                    <span class="macro-color-dot carbs"></span>
+                    <span>Carbs: <strong id="macro-val-carbs">0</strong>%</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Step 4: Results Dashboard & Feeding Guide -->
+        <div id="step-panel-4" class="wizard-step-panel">
+          <div class="results-dashboard">
+
+            <!-- Dashboard Main details -->
+            <div class="dashboard-main">
+
+              <div class="result-card">
+                <div class="calorie-highlight">
+                  <div class="calorie-total">
+                    <span class="calorie-val" id="res-mer">0</span>
+                    <span class="calorie-lbl">Daily Calories Needed (MER)</span>
+                  </div>
+                  <div class="rer-breakdown">
+                    <div>Resting Energy (RER): <strong id="res-rer">0</strong> kcal</div>
+                    <div>Breed Multiplier: <strong id="res-multiplier">0.0x</strong></div>
+                    <div>Life Stage & Activity: <strong id="res-status">Active Adult</strong></div>
+                  </div>
+                </div>
+
+                <div class="feed-amount-box">
+                  <div class="amount-val" id="res-amount">0 grams</div>
+                  <div class="amount-desc" id="res-amount-desc">Amount of food to feed per day</div>
+                </div>
+
+                <div id="res-treats-box"
+                  style="display: none; font-size: 0.95rem; border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    style="vertical-align: middle; stroke: var(--primary); margin-right: 0.5rem;">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                  </svg>
+                  <span>Treat Target: Limit treats to <strong id="res-treats-kcal">0</strong> kcal per day (approx.
+                    <strong id="res-treats-weight">0</strong> grams of kibble equivalent).</span>
+                </div>
+              </div>
+
+              <!-- Detailed Nutrition Facts Card -->
+              <div class="result-card" style="border-top: 4px solid var(--warning);">
+                <h3
+                  style="font-family: var(--font-heading); margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                  <span>Pet Nutrition Facts</span>
+                  <span id="res-nutr-label-portion"
+                    style="font-size: 0.85rem; font-weight: 500; color: var(--text-secondary);">Daily Portion: 0g</span>
+                </h3>
+
+                <div class="nutrition-facts-layout">
+                  <!-- Macro Breakdown -->
+                  <div class="nutrition-facts-table">
+                    <div class="facts-row header-row">
+                      <span>Nutrient</span>
+                      <span style="text-align: right;">Daily (As Fed)</span>
+                      <span style="text-align: right;">Actual (% DM)</span>
+                      <span style="text-align: right;">Target (% DM)</span>
+                    </div>
+                    <div class="facts-row">
+                      <span style="flex: 2;"><strong>Crude Protein</strong></span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-prot-wt">0g</span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-prot-pct">0%</span>
+                      <span style="flex: 1.5; text-align: right; color: var(--text-secondary); font-weight: 500;"
+                        id="res-nutr-prot-target">Min 18%</span>
+                    </div>
+                    <div class="facts-row">
+                      <span style="flex: 2;"><strong>Crude Fat</strong></span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-fat-wt">0g</span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-fat-pct">0%</span>
+                      <span style="flex: 1.5; text-align: right; color: var(--text-secondary); font-weight: 500;"
+                        id="res-nutr-fat-target">Min 5.5%</span>
+                    </div>
+                    <div class="facts-row">
+                      <span style="flex: 2;"><strong>Carbohydrates</strong></span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-carb-wt">0g</span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-carb-pct">0%</span>
+                      <span style="flex: 1.5; text-align: right; color: var(--text-secondary); font-weight: 500;"
+                        id="res-nutr-carb-target">30% - 50%</span>
+                    </div>
+                    <div class="facts-row">
+                      <span style="flex: 2;">Moisture / Water</span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-water-wt">0g</span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-water-pct">0%</span>
+                      <span style="flex: 1.5; text-align: right; color: var(--text-secondary); font-weight: 500;"
+                        id="res-nutr-water-target">10% max</span>
+                    </div>
+                    <div class="facts-row sub-row">
+                      <span style="flex: 2;">Dietary Fiber (Est.)</span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-fiber-wt">0g</span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-fiber-pct">0%</span>
+                      <span style="flex: 1.5; text-align: right; color: var(--text-secondary); font-weight: 500;"
+                        id="res-nutr-fiber-target">2% - 5%</span>
+                    </div>
+                    <div class="facts-row header-row"
+                      style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border-color);">
+                      <span style="flex: 2;">Minerals & Balance</span>
+                      <span style="flex: 1.2; text-align: right;"></span>
+                      <span style="flex: 1.2; text-align: right;"></span>
+                      <span style="flex: 1.5; text-align: right;"></span>
+                    </div>
+                    <div class="facts-row">
+                      <span style="flex: 2;">Calcium</span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-ca">0 mg</span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-ca-pct">0.0%</span>
+                      <span style="flex: 1.5; text-align: right; color: var(--text-secondary); font-weight: 500;"
+                        id="res-nutr-ca-target">0.5% - 1.8%</span>
+                    </div>
+                    <div class="facts-row">
+                      <span style="flex: 2;">Phosphorus</span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-p">0 mg</span>
+                      <span style="flex: 1.2; text-align: right;" id="res-nutr-p-pct">0.0%</span>
+                      <span style="flex: 1.5; text-align: right; color: var(--text-secondary); font-weight: 500;"
+                        id="res-nutr-p-target">0.4% - 1.6%</span>
+                    </div>
+                    <div class="facts-row" style="border-bottom: 2px solid var(--border-color);">
+                      <span style="flex: 2;"><strong>Ca:P Balance Ratio</strong></span>
+                      <span
+                        style="flex: 2.4; text-align: right; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem;"
+                        id="res-nutr-cap-ratio-container">
+                        <span id="res-nutr-cap-ratio">0.0:1</span>
+                        <span id="res-nutr-cap-badge" class="badge">N/A</span>
+                      </span>
+                      <span style="flex: 1.5; text-align: right; color: var(--text-secondary); font-weight: 500;"
+                        id="res-nutr-cap-target">1.0:1 - 2.0:1</span>
+                    </div>
+                  </div>
+
+                  <!-- Infographic / Visuals -->
+                  <div class="nutrition-facts-visuals">
+                    <h4
+                      style="font-family: var(--font-heading); font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-primary);">
+                      Energy Distribution (% of Calories)</h4>
+
+                    <!-- Current Diet Bar -->
+                    <div class="macro-kcal-split" style="margin-bottom: 1.25rem;">
+                      <div
+                        style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">
+                        Current Diet Split:</div>
+                      <div class="kcal-split-bar-container">
+                        <div class="kcal-split-bar" id="res-kcal-split-protein" style="width: 33%; background: var(--macro-protein);"
+                          title="Protein Energy"></div>
+                        <div class="kcal-split-bar" id="res-kcal-split-fat" style="width: 33%; background: var(--macro-fat);"
+                          title="Fat Energy"></div>
+                        <div class="kcal-split-bar" id="res-kcal-split-carbs" style="width: 34%; background: var(--macro-carbs);"
+                          title="Carb Energy"></div>
+                      </div>
+                      <div class="kcal-split-legend" style="margin-top: 0.4rem;">
+                        <div class="legend-item"><span style="background: var(--macro-protein);"></span>Protein: <strong
+                            id="res-kcal-split-prot-lbl">0%</strong></div>
+                        <div class="legend-item"><span style="background: var(--macro-fat);"></span>Fat: <strong
+                            id="res-kcal-split-fat-lbl">0%</strong></div>
+                        <div class="legend-item"><span style="background: var(--macro-carbs);"></span>Carbs: <strong
+                            id="res-kcal-split-carbs-lbl">0%</strong></div>
+                      </div>
+                    </div>
+
+                    <!-- Recommended Diet Bar -->
+                    <div class="macro-kcal-split">
+                      <div
+                        style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.35rem;">
+                        Recommended Target Split:</div>
+                      <div class="kcal-split-bar-container">
+                        <div class="kcal-split-bar" id="res-kcal-target-protein"
+                          style="width: 25%; background: var(--macro-protein);" title="Recommended Protein Energy"></div>
+                        <div class="kcal-split-bar" id="res-kcal-target-fat" style="width: 30%; background: var(--macro-fat);"
+                          title="Recommended Fat Energy"></div>
+                        <div class="kcal-split-bar" id="res-kcal-target-carbs" style="width: 45%; background: var(--macro-carbs);"
+                          title="Recommended Carb Energy"></div>
+                      </div>
+                      <div class="kcal-split-legend" style="margin-top: 0.4rem;">
+                        <div class="legend-item"><span style="background: var(--macro-protein);"></span>Protein: <strong
+                            id="res-kcal-target-prot-lbl">0%</strong></div>
+                        <div class="legend-item"><span style="background: var(--macro-fat);"></span>Fat: <strong
+                            id="res-kcal-target-fat-lbl">0%</strong></div>
+                        <div class="legend-item"><span style="background: var(--macro-carbs);"></span>Carbs: <strong
+                            id="res-kcal-target-carbs-lbl">0%</strong></div>
+                      </div>
+                    </div>
+
+                    <div
+                      style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.35; margin-top: 1.25rem; border-left: 2px solid var(--border-color); padding-left: 0.5rem; font-style: italic;">
+                      * Dry Matter (DM) percentage represents nutritional values with all water content removed,
+                      allowing direct comparison between dry, wet, and fresh foods. Recommended guidelines are based on
+                      AAFCO and NRC nutritional profiles.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recommendation Checklist -->
+              <div class="result-card" style="border-top: 4px solid var(--primary);">
+                <h3 style="font-family: var(--font-heading); margin-bottom: 1.25rem;">Nutritionist Guidelines & Health
+                  Checklist</h3>
+                <div class="nutrition-checklist" id="res-checklist-container">
+                  <!-- Loaded dynamically based on pet details -->
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Sidebar summary card -->
+            <div class="dashboard-sidebar">
+
+              <div class="result-card" style="border-top: 4px solid var(--secondary);">
+                <h3 style="font-family: var(--font-heading); font-size: 1.2rem; margin-bottom: 1rem;"
+                  id="res-pet-profile-title">Buddy's Profile</h3>
+
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.9rem;">
+                  <div style="display: flex; justify-content: space-between;">
+                    <span class="text-muted">Species:</span>
+                    <span id="res-pet-species" style="font-weight: 600;">Dog</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span class="text-muted">Breed:</span>
+                    <span id="res-pet-breed"
+                      style="font-weight: 600; text-align: right; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Mixed</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span class="text-muted">Age / Stage:</span>
+                    <span id="res-pet-age" style="font-weight: 600;">Adult</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span class="text-muted">Current Weight:</span>
+                    <span id="res-pet-weight" style="font-weight: 600;">10 kg</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span class="text-muted">Ideal Weight:</span>
+                    <span id="res-pet-ideal" style="font-weight: 600;">10 kg</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between;">
+                    <span class="text-muted">BCS / Status:</span>
+                    <span id="res-pet-bcs" style="font-weight: 600;">5 / Ideal</span>
+                  </div>
+                </div>
+
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 1.5rem; justify-content: center;"
+                  onclick="window.print()">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect x="6" y="14" width="12" height="8" />
+                  </svg>
+                  <span>Print Feeding Guide</span>
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Wizard Navigation Footer -->
+      <div class="wizard-footer">
+        <button id="btn-prev" class="btn btn-secondary" disabled onclick="app.prevStep()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          <span>Back</span>
+        </button>
+
+        <button id="btn-next" class="btn btn-primary" onclick="app.nextStep()">
+          <span>Next</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Veterinary Disclaimer Footer -->
+  <footer>
+    <p>Disclaimer: This calculator estimates general caloric requirements and recipe ratios for healthy adult dogs and
+      cats. It does not replace individualized veterinary diagnosis or professional consulting. Always discuss homemade
+      feeding plans and weight targets with your veterinarian or board-certified animal nutritionist.</p>
+  </footer>
+
+  <script src="app.js?v=1.6"></script>
+</body>
+
+</html>
